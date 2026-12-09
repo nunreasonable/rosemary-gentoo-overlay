@@ -8,11 +8,17 @@ Gentoo's `cargo.eclass`, pins Git dependencies to the upstream `Cargo.lock`, and
 builds offline after Portage fetches the sources. The bundled, patched mimalloc
 is preserved. No Rust toolchain is downloaded by the ebuild itself.
 
+`app-emulation/ginrose-rosemary` builds
+[ginrose-rosemary](https://github.com/nunreasonable/ginrose-rosemary), Ginrose's
+fork of Rosemary, from the tag of each Ginrose release. It installs the same
+`rosemary` command, so it blocks `app-emulation/rosemary`: install one or the
+other.
+
 `games-util/ginrose` builds [Ginrose](https://github.com/nunreasonable/ginrose),
 a Roblox launcher, and Ginrose Studio, a Roblox Studio launcher, both built
 around Rosemary. The `player` USE flag (on by default) installs Ginrose and
-`studio` installs Ginrose Studio. They use `app-emulation/rosemary` when it is
-installed.
+`studio` installs Ginrose Studio. They use the installed `rosemary` command,
+from `app-emulation/ginrose-rosemary` or `app-emulation/rosemary`.
 
 ## Install
 
@@ -31,14 +37,18 @@ Accept the package's testing keyword in
 
 ```text
 app-emulation/rosemary ~amd64
+app-emulation/ginrose-rosemary ~amd64
 games-util/ginrose ~amd64
 ```
+
+On arm64, use `~arm64` for `app-emulation/ginrose-rosemary` and
+`games-util/ginrose`.
 
 Then sync and install:
 
 ```sh
 emaint sync -r rosemary
-emerge --ask app-emulation/rosemary
+emerge --ask app-emulation/ginrose-rosemary
 emerge --ask games-util/ginrose
 ```
 
@@ -85,7 +95,7 @@ names are printed. Remove those specific resources with `podman rm` and
 `podman rmi` when finished. No host GPU, display, home directory or macOS prefix
 is mounted. The read-only overlay mount uses Podman's SELinux `:Z` relabeling.
 
-Only `~amd64` is keyworded. Loading runtime libraries does not validate graphical
+Only `~amd64` is keyworded for `app-emulation/rosemary`. Loading runtime libraries does not validate graphical
 applications or GPU rendering. The upstream test suite is restricted in the
 ebuild because it requires Mach-O fixtures, a display and a GPU.
 

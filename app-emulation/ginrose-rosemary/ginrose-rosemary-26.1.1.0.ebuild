@@ -1,0 +1,504 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.99.0"
+
+CRATES="
+	ab_glyph_rasterizer@0.1.9
+	addr2line@0.25.1
+	adler2@2.0.1
+	aes@0.9.3
+	aho-corasick@1.1.5
+	aliasable@0.1.3
+	alloc-no-stdlib@2.0.4
+	alloc-stdlib@0.2.4
+	allocator-api2@0.2.21
+	allsorts-azul@0.17.2
+	anstream@1.0.0
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anstyle@1.0.14
+	anyhow@1.0.104
+	appendlist@1.4.0
+	approx@0.4.0
+	arbitrary@1.5.0
+	arrayref@0.3.9
+	arrayvec@0.7.8
+	ash@0.38.0+1.3.281
+	async-broadcast@0.7.2
+	async-channel@2.5.0
+	async-executor@1.14.1
+	async-io@2.6.0
+	async-lock@3.5.0
+	async-process@2.5.0
+	async-recursion@1.2.0
+	async-signal@0.2.14
+	async-task@4.7.1
+	async-trait@0.1.92
+	atomic-waker@1.1.2
+	atomic_float@1.1.0
+	atomic_refcell@0.1.14
+	autocfg@1.5.1
+	backtrace@0.3.76
+	base64@0.23.1
+	bit-set@0.8.0
+	bit-vec@0.8.0
+	bitflags@1.3.2
+	bitflags@2.13.1
+	bitvec@1.1.1
+	block-buffer@0.10.4
+	block-buffer@0.12.1
+	blocking@1.7.0
+	blowfish@0.10.0
+	brotli-decompressor@5.0.3
+	bumpalo@3.20.3
+	bytemuck@1.25.2
+	bytemuck_derive@1.11.0
+	byteorder@1.5.0
+	bytes@1.12.1
+	calloop@0.14.4
+	capstone-sys@0.17.0
+	capstone@0.13.0
+	cast5@0.12.0
+	cc@1.4.2
+	cfg-expr@0.20.10
+	cfg-if@1.0.4
+	cfg_aliases@0.1.1
+	cfg_aliases@0.2.2
+	cgmath@0.18.0
+	cipher@0.5.2
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_derive@4.6.7
+	clap_lex@1.1.1
+	colorchoice@1.0.5
+	concurrent-queue@2.5.0
+	const-oid@0.10.2
+	cookie@0.18.2
+	cookie_store@0.22.1
+	core_detect@1.0.0
+	cpubits@0.1.1
+	cpufeatures@0.2.17
+	cpufeatures@0.3.1
+	crc32fast@1.5.0
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	crunchy@0.2.4
+	crypto-common@0.1.7
+	crypto-common@0.2.2
+	cty@0.2.2
+	cursor-icon@1.2.0
+	deranged@0.5.8
+	des@0.9.0
+	digest@0.10.7
+	digest@0.11.3
+	displaydoc@0.2.7
+	document-features@0.2.12
+	downcast-rs@1.2.1
+	drm-ffi@0.9.1
+	drm-fourcc@2.2.0
+	drm-sys@0.8.1
+	drm@0.14.1
+	either@1.19.0
+	encoding_rs@0.8.42
+	endi@1.1.1
+	enumflags2@0.7.12
+	enumflags2_derive@0.7.12
+	equivalent@1.0.2
+	errno@0.3.14
+	event-listener-strategy@0.5.4
+	event-listener@5.4.2
+	fancy-regex@0.19.2
+	fastrand@2.5.0
+	filetime@0.2.29
+	find-msvc-tools@0.1.10
+	flate2@1.1.9
+	fnv@1.0.7
+	foldhash@0.2.0
+	form_urlencoded@1.2.2
+	funty@2.0.0
+	futures-channel@0.3.34
+	futures-core@0.3.34
+	futures-executor@0.3.34
+	futures-io@0.3.34
+	futures-lite@2.6.1
+	futures-macro@0.3.34
+	futures-sink@0.3.34
+	futures-task@0.3.34
+	futures-util@0.3.34
+	generic-array@0.14.7
+	getrandom@0.2.17
+	getrandom@0.3.4
+	gimli@0.32.3
+	gimli@0.33.0
+	gimli@0.34.0
+	gio-sys@0.22.9
+	gl_generator@0.14.0
+	glib-macros@0.22.9
+	glib-sys@0.22.9
+	glib@0.22.10
+	glyph-names@0.2.0
+	gobject-sys@0.22.9
+	gstreamer-app-sys@0.25.4
+	gstreamer-app@0.25.2
+	gstreamer-base-sys@0.25.4
+	gstreamer-base@0.25.4
+	gstreamer-sys@0.25.4
+	gstreamer-video-sys@0.25.4
+	gstreamer-video@0.25.4
+	gstreamer@0.25.4
+	half@2.7.1
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heck@0.4.1
+	heck@0.5.0
+	hermit-abi@0.5.3
+	hex@0.4.3
+	http@1.5.0
+	httparse@1.10.1
+	hybrid-array@0.4.15
+	iced-x86@1.21.0
+	icu_collections@2.3.0
+	icu_locale_core@2.3.0
+	icu_normalizer@2.3.0
+	icu_normalizer_data@2.3.0
+	icu_properties@2.3.0
+	icu_properties_data@2.3.0
+	icu_provider@2.3.1
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indexmap@2.14.0
+	inout@0.2.2
+	is_terminal_polyfill@1.70.2
+	itertools@0.15.0
+	itoa@1.0.18
+	js-sys@0.3.107
+	khronos_api@3.1.0
+	kstring@2.0.5
+	lazy_static@1.5.0
+	libc@0.2.191
+	libffi-sys@4.2.2
+	libffi@5.2.0
+	libloading@0.8.9
+	libm@0.2.16
+	linux-raw-sys@0.12.1
+	linux-raw-sys@0.4.15
+	linux-raw-sys@0.9.4
+	litemap@0.8.3
+	litrs@1.0.0
+	llvm-bitcode@0.4.2
+	lock_api@0.4.14
+	log@0.4.33
+	mach2@0.4.3
+	mach2@0.6.0
+	md-5@0.11.0
+	memchr@2.8.3
+	memmap2@0.9.11
+	memoffset@0.9.1
+	mimalloc@0.1.52
+	miniz_oxide@0.8.9
+	muldiv@1.0.1
+	multiversion_no_op@1.0.0
+	num-conv@0.2.2
+	num-integer@0.1.47
+	num-rational@0.4.2
+	num-traits@0.2.19
+	num_enum@0.7.6
+	num_enum_derive@0.7.6
+	object@0.36.7
+	object@0.37.3
+	object@0.40.0
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	option-operations@0.6.1
+	ordered-stream@0.2.0
+	ouroboros@0.18.5
+	ouroboros_macro@0.18.5
+	owned_ttf_parser@0.25.0
+	parking@2.2.1
+	parking_lot@0.12.5
+	parking_lot_core@0.9.12
+	pastey@0.2.3
+	pathfinder_geometry@0.5.1
+	pathfinder_simd@0.5.6
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	piper@0.2.5
+	pkg-config@0.3.34
+	polling@3.11.0
+	potential_utf@0.1.6
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	proc-macro-crate@3.5.0
+	proc-macro2-diagnostics@0.10.1
+	proc-macro2@1.0.107
+	profiling-procmacros@1.0.18
+	profiling@1.0.18
+	quick-xml@0.41.0
+	quote@1.0.47
+	r-efi@5.3.0
+	radium@0.7.0
+	rand@0.9.5
+	rand_chacha@0.9.0
+	rand_core@0.9.5
+	rayon-core@1.13.0
+	rayon@1.12.0
+	rc2@0.9.0
+	rc4@0.2.0
+	redox_syscall@0.5.18
+	regalloc2@0.15.2
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	region@3.0.2
+	ring@0.17.14
+	rspirv@0.13.0+sdk-1.4.341.0
+	rust-fontconfig@5.0.1
+	rustc-demangle@0.1.28
+	rustc-hash@1.1.0
+	rustc-hash@2.1.3
+	rustc_version@0.4.1
+	rustix@0.38.44
+	rustix@1.1.5
+	rustls-pki-types@1.15.1
+	rustls-webpki@0.103.15
+	rustls@0.23.43
+	rustversion@1.0.23
+	ruzstd@0.7.3
+	scopeguard@1.2.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_repr@0.1.21
+	serde_spanned@1.1.2
+	sha1@0.11.0
+	sha2@0.10.9
+	sha2@0.11.0
+	shlex@2.0.1
+	signal-hook-registry@1.4.8
+	simd-adler32@0.3.10
+	simdutf8@0.1.5
+	slab@0.4.12
+	smallvec@1.15.2
+	smithay@0.7.0
+	spirv@0.4.0+sdk-1.4.341.0
+	stable_deref_trait@1.2.1
+	static_assertions@1.1.0
+	static_init@1.0.4
+	static_init_macro@1.0.4
+	strict-num@0.1.1
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@1.0.109
+	syn@2.0.119
+	syn@3.0.3
+	synstructure@0.13.2
+	system-deps@9.0.1
+	tap@1.0.1
+	tar@0.4.46
+	target-lexicon@0.13.5
+	tempfile@3.27.0
+	thiserror-impl@1.0.69
+	thiserror-impl@2.0.21
+	thiserror@1.0.69
+	thiserror@2.0.21
+	time-core@0.1.9
+	time-macros@0.2.32
+	time@0.3.55
+	tiny-skia-path@0.11.4
+	tiny-skia@0.11.4
+	tinystr@0.8.4
+	tinyvec@1.13.3
+	toml@1.1.8+spec-1.1.0
+	toml_datetime@1.1.2+spec-1.1.0
+	toml_edit@0.25.13+spec-1.1.0
+	toml_parser@1.1.5+spec-1.1.0
+	toml_writer@1.1.3+spec-1.1.0
+	tracing-attributes@0.1.31
+	tracing-core@0.1.36
+	tracing@0.1.44
+	ttf-parser@0.25.1
+	twox-hash@1.6.3
+	typenum@1.20.1
+	ucd-trie@0.1.7
+	uds_windows@1.2.1
+	unicode-canonical-combining-class@1.0.0
+	unicode-general-category@1.1.0
+	unicode-ident@1.0.24
+	unicode-joining-type@1.0.0
+	untrusted@0.9.0
+	ureq-proto@0.6.1
+	ureq@3.4.0
+	url@2.5.8
+	utf8-zero@0.8.1
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	uuid@1.29.3
+	version-compare@0.2.1
+	version_check@0.9.5
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasip2@1.0.4+wasi-0.2.12
+	wasm-bindgen-macro-support@0.2.130
+	wasm-bindgen-macro@0.2.130
+	wasm-bindgen-shared@0.2.130
+	wasm-bindgen@0.2.130
+	wayland-backend@0.3.17
+	wayland-client@0.31.15
+	wayland-protocols-misc@0.3.12
+	wayland-protocols-wlr@0.3.12
+	wayland-protocols@0.32.13
+	wayland-scanner@0.31.11
+	wayland-server@0.31.14
+	wayland-sys@0.31.11
+	webpki-roots@1.0.9
+	winapi-i686-pc-windows-gnu@0.4.0
+	winapi-x86_64-pc-windows-gnu@0.4.0
+	winapi@0.3.9
+	windows-link@0.2.1
+	windows-sys@0.52.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@1.0.4
+	wit-bindgen@0.57.1
+	writeable@0.6.4
+	wyz@0.5.1
+	xkbcommon@0.8.0
+	xkeysym@0.2.1
+	xml-rs@0.8.29
+	xmlparser@0.13.6
+	yansi@1.0.1
+	yaxpeax-arch@0.3.3
+	yaxpeax-arm@0.4.0
+	yoke-derive@0.8.2
+	yoke@0.8.3
+	zbus@5.19.0
+	zbus_macros@5.19.0
+	zbus_names@4.3.5
+	zcheapstr@1.4.0
+	zerocopy-derive@0.8.59
+	zerocopy@0.8.59
+	zerofrom-derive@0.1.7
+	zerofrom@0.1.8
+	zeroize@1.9.0
+	zerotrie@0.2.5
+	zerovec-derive@0.11.6
+	zerovec@0.11.8
+	zvariant@5.15.1
+	zvariant_derive@5.15.1
+	zvariant_utils@4.2.0
+"
+
+declare -A GIT_CRATES=(
+	[cranelift]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/umbrella"
+	[cranelift-assembler-x64]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/assembler-x64"
+	[cranelift-assembler-x64-meta]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/assembler-x64/meta"
+	[cranelift-bforest]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/bforest"
+	[cranelift-bitset]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/bitset"
+	[cranelift-codegen]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/codegen"
+	[cranelift-codegen-meta]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/codegen/meta"
+	[cranelift-codegen-shared]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/codegen/shared"
+	[cranelift-control]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/control"
+	[cranelift-entity]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/entity"
+	[cranelift-frontend]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/frontend"
+	[cranelift-isle]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/isle/isle"
+	[cranelift-jit]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/jit"
+	[cranelift-module]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/module"
+	[cranelift-native]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/native"
+	[cranelift-object]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/object"
+	[cranelift-srcgen]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/cranelift/srcgen"
+	[function_traits]="https://github.com/microlift/function_traits;42187a3cf67033650e4c04d6cc1dd97614c85146;function_traits-%commit%"
+	[microlift]="https://github.com/nunreasonable/microlift;78921aa4f3a621bf6c66ba1b408fdf74231be9cc;microlift-%commit%"
+	[mmapio]="https://github.com/microlift/mmapio;63737181a5d41923a8c8d9a837f1460c102c0ada;mmapio-%commit%"
+	[wasmtime-internal-core]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/crates/core"
+	[wasmtime-internal-jit-icache-coherence]="https://github.com/microlift/wasmtime;659860412ce9b003bcdf534133d0212b72a330b4;wasmtime-%commit%/crates/jit-icache-coherence"
+)
+
+# Git crates that Cargo.toml takes through [patch.crates-io], which a patch by
+# their Git URL does not reach. The config's [patch.crates-io] wins over it.
+CRATES_IO_GIT_PATCHES=( mmapio )
+
+inherit cargo desktop
+
+DESCRIPTION="Ginrose's fork of Rosemary, which runs macOS applications on Linux"
+HOMEPAGE="https://github.com/nunreasonable/ginrose-rosemary"
+SRC_URI="
+	https://github.com/nunreasonable/ginrose-rosemary/archive/refs/tags/ginrose-${PV}.tar.gz -> ${P}.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/${PN}-ginrose-${PV}"
+
+# Includes the licenses of statically linked Rust dependencies.
+LICENSE="GPL-3 0BSD Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD-2 BSD CDLA-Permissive-2.0 ISC MIT Unicode-3.0 ZLIB"
+SLOT="0"
+KEYWORDS="~amd64 ~arm64"
+IUSE="+opengl +vulkan +webkit"
+# Upstream tests require Mach-O fixtures, a display and a GPU.
+RESTRICT="test"
+
+DEPEND="
+	net-misc/curl:=
+	virtual/zlib:=
+	x11-libs/libxkbcommon
+	dev-libs/wayland
+"
+RDEPEND="
+	${DEPEND}
+	!app-emulation/rosemary
+	>=media-libs/libsdl3-3.4.0
+	media-libs/openal
+	opengl? ( media-libs/libglvnd media-libs/glu )
+	vulkan? ( media-libs/vulkan-loader )
+	webkit? ( net-libs/webkit-gtk:6 )
+"
+BDEPEND="
+	virtual/pkgconfig
+	arm64? ( llvm-core/clang )
+"
+
+src_prepare() {
+	default
+	local crate uri commit dir
+	{
+		echo "[patch.crates-io]"
+		for crate in "${CRATES_IO_GIT_PATCHES[@]}"; do
+			IFS=';' read -r uri commit dir <<< "${GIT_CRATES[${crate}]}"
+			echo "${crate} = { path = \"${WORKDIR}/${dir//%commit%/${commit}}\" }"
+		done
+	} >> "${ECARGO_HOME}/config.toml" || die
+	# GIT_CRATES replaces locked Git sources with local paths.
+	cargo_env "${CARGO}" metadata --offline --format-version 1 > /dev/null || die
+}
+
+src_configure() {
+	# GCC refuses the target("neon") attribute that MojoAL takes from SDL's
+	# headers on arm64, and clang takes it.
+	if use arm64; then
+		export CC="${CHOST}-clang" CXX="${CHOST}-clang++"
+	fi
+	cargo_src_configure --frozen --package rosemary --bin rosemary
+}
+
+src_install() {
+	dobin "$(cargo_target_dir)/rosemary"
+	domenu packaging/appimage/rosemary.desktop
+	dodoc README.md
+	dodoc -r docs
+}
+
+pkg_postinst() {
+	elog "Rosemary creates its macOS userland in a per-user prefix on first use."
+	elog "That operation needs network access; no prefix is created by this ebuild."
+	elog "Optional USE flags install runtime libraries, not Cargo features."
+}
